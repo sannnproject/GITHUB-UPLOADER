@@ -7,7 +7,7 @@ import { Repositories } from "@/components/dashboard/repositories"
 import { UploadHistoryChart } from "@/components/dashboard/upload-history-chart"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Github, FolderGit2, Settings, UploadCloud, BookMarked, BookOpen } from "lucide-react"
-import { motion } from "framer-motion"
+import { motion } from "motion/react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Toaster } from "@/components/ui/sonner"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog"
@@ -27,7 +27,7 @@ export default function Home() {
           <div className="flex items-center gap-2">
             <Dialog>
               <DialogTrigger asChild>
-                <Button variant="ghost" size="icon" title="Panduan Penggunaan">
+                <Button variant="ghost" size="icon" title="Panduan Penggunaan" aria-label="Panduan Penggunaan">
                   <BookOpen className="h-5 w-5" />
                 </Button>
               </DialogTrigger>
@@ -77,16 +77,16 @@ export default function Home() {
           <Tabs defaultValue="upload" className="w-full">
             <div className="flex justify-center mb-8 overflow-x-auto pb-2">
               <TabsList className="flex w-max min-w-full sm:min-w-0 sm:grid sm:grid-cols-4 h-auto p-1">
-                <TabsTrigger value="upload" className="flex gap-2 py-2.5 px-5 sm:px-4 sm:py-2">
+                <TabsTrigger value="upload" aria-label="Unggah" className="flex gap-2 py-2.5 px-5 sm:px-4 sm:py-2">
                   <UploadCloud className="h-5 w-5 sm:h-4 sm:w-4" /> <span className="hidden sm:inline">Unggah</span>
                 </TabsTrigger>
-                <TabsTrigger value="explorer" className="flex gap-2 py-2.5 px-5 sm:px-4 sm:py-2">
+                <TabsTrigger value="explorer" aria-label="Penjelajah" className="flex gap-2 py-2.5 px-5 sm:px-4 sm:py-2">
                   <FolderGit2 className="h-5 w-5 sm:h-4 sm:w-4" /> <span className="hidden sm:inline">Penjelajah</span>
                 </TabsTrigger>
-                <TabsTrigger value="repositories" className="flex gap-2 py-2.5 px-5 sm:px-4 sm:py-2">
+                <TabsTrigger value="repositories" aria-label="Repositori" className="flex gap-2 py-2.5 px-5 sm:px-4 sm:py-2">
                   <BookMarked className="h-5 w-5 sm:h-4 sm:w-4" /> <span className="hidden sm:inline">Repositori</span>
                 </TabsTrigger>
-                <TabsTrigger value="settings" className="flex gap-2 py-2.5 px-5 sm:px-4 sm:py-2">
+                <TabsTrigger value="settings" aria-label="Pengaturan" className="flex gap-2 py-2.5 px-5 sm:px-4 sm:py-2">
                   <Settings className="h-5 w-5 sm:h-4 sm:w-4" /> <span className="hidden sm:inline">Pengaturan</span>
                 </TabsTrigger>
               </TabsList>
