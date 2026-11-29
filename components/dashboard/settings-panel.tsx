@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useRef, useEffect } from "react"
+import { useState, useRef } from "react"
 import { useGithub } from "@/lib/github-context"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
@@ -22,14 +22,16 @@ export function SettingsPanel() {
   const [testResult, setTestResult] = useState<boolean | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  useEffect(() => {
+  const [prevConfig, setPrevConfig] = useState(config)
+  if (prevConfig !== config) {
+    setPrevConfig(config)
     setToken(config.token)
     setUsername(config.username)
     setRepo(config.repo)
     setBranch(config.branch)
     setTargetFolder(config.targetFolder)
     setCommitMessage(config.commitMessageTemplate)
-  }, [config])
+  }
 
   const handleSave = () => {
     setConfig({ token, username, repo, branch, targetFolder, commitMessageTemplate: commitMessage })
