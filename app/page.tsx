@@ -13,6 +13,8 @@ import { Toaster } from "@/components/ui/sonner"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { StartupPopup } from "@/components/startup-popup"
+import { PWAInstallButton } from "@/components/pwa-install-button"
+import { OfflineIndicator } from "@/components/offline-indicator"
 
 export default function Home() {
   return (
@@ -25,6 +27,7 @@ export default function Home() {
             <span className="font-bold text-lg">githubupps</span>
           </div>
           <div className="flex items-center gap-2">
+            <PWAInstallButton />
             <Dialog>
               <DialogTrigger asChild>
                 <Button variant="ghost" size="icon" title="Panduan Penggunaan" aria-label="Panduan Penggunaan">
@@ -112,6 +115,7 @@ export default function Home() {
         </motion.div>
       </main>
       <Toaster />
+      <OfflineIndicator />
       <footer className="border-t py-6 text-center text-sm text-muted-foreground bg-muted/20">
         Dibuat oleh <span className="font-bold text-foreground">SANN404 FORUM GROUP</span>
       </footer>
