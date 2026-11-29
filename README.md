@@ -58,6 +58,15 @@ Semua proses dilakukan langsung melalui GitHub REST API sehingga tidak memerluka
 
 ---
 
+## 🆕 Pembaruan Terbaru
+
+- **Pembaruan Popup Komunitas & Open Source**: Mengganti tautan saluran WhatsApp resmi ke saluran terbaru (`https://whatsapp.com/channel/0029Vb7vOOyLY6cyTRQF1M06`) serta menambahkan informasi bahwa proyek ini bersifat **Open Source** beserta tautan langsung ke repository GitHub (`https://github.com/sannnproject/GITHUB-UPLOADER`).
+- **Pembaruan Dependensi & Paket**: Memperbarui paket ke versi terbaru yang kompatibel (`React 19.3.1`, `Next.js 15.5.29`, `Tailwind CSS 4.3.5`, `Motion 14`, `Recharts 3.11.2`, `Lucide React 0.577.0`, serta dependensi pendukung lainnya) tanpa mengubah alur kerja aplikasi.
+- **Utilitas Browser-Safe & Pengujian**: Memisahkan utilitas encoding Base64 (`Uint8Array` + `btoa`), filter metadata ZIP, deteksi root folder ZIP, dan pembentuk path target ke `lib/upload-utils.ts` dengan unit test (`lib/upload-utils.test.ts`).
+- **Aksesibilitas & Stabilitas Hook**: Menambahkan `aria-label` pada tab navigasi mobile serta tombol aksi ikon, dan merapikan sinkronisasi state agar sesuai standar React 19 & ESLint.
+
+---
+
 ## ✨ Fitur
 
 - 📦 Upload file langsung ke GitHub Repository
@@ -146,6 +155,7 @@ npm run dev
 ## Table of Contents
 
 - [Overview](#-deskripsi)
+- [Pembaruan Terbaru](#-pembaruan-terbaru)
 - [Features](#-fitur)
 - [How It Works](#️-cara-kerja)
 - [Tech Stack](#️-teknologi)
