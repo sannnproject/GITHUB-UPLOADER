@@ -11,16 +11,16 @@ export function StartupPopup() {
   useEffect(() => {
     // Register Service Worker for PWA
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/sw.js").then(
-          (registration) => {
-            console.log("Service Worker registration successful with scope: ", registration.scope)
-          },
-          (err) => {
-            console.log("Service Worker registration failed: ", err)
-          }
-        )
-      })
+      const registerSW = () => {
+        navigator.serviceWorker.register("/sw.js").catch((err) => {
+          console.error("Service Worker registration failed:", err)
+        })
+      }
+      if (document.readyState === "complete") {
+        registerSW()
+      } else {
+        window.addEventListener("load", registerSW, { once: true })
+      }
     }
 
     // Show popup unless autostart=1 is specified
