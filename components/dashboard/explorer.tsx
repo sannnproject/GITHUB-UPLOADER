@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { useGithub } from "@/lib/github-context"
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -15,7 +15,7 @@ export function Explorer() {
   const [loading, setLoading] = useState(false)
   const [search, setSearch] = useState("")
 
-  const fetchFiles = async (path: string = "") => {
+  const fetchFiles = useCallback(async (path: string = "") => {
     if (!isConfigured) return
     setLoading(true)
     try {
@@ -58,11 +58,15 @@ export function Explorer() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [isConfigured, config.username, config.repo, config.branch, config.token])
 
   useEffect(() => {
-    if (isConfigured) fetchFiles()
-  }, [isConfigured, config.repo, config.branch])
+    if (!isConfigured) return
+    const timer = setTimeout(() => {
+      void fetchFiles()
+    }, 0)
+    return () => clearTimeout(timer)
+  }, [isConfigured, fetchFiles])
 
   const navigateTo = (path: string) => {
     fetchFiles(path)
@@ -121,13 +125,13 @@ export function Explorer() {
     <Card className="mt-6">
       <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between py-4 gap-4">
         <div className="flex items-center gap-2 w-full sm:w-auto sm:flex-1">
-          <Button variant="outline" size="icon" onClick={navigateUp} disabled={!currentPath || loading} className="flex-shrink-0">
+          <Button variant="outline" size="icon" onClick={navigateUp} disabled={!currentPath || loading} className="flex-shrink-0" aria-label="Folder sebelumnya">
             <ArrowUpLeft className="h-4 w-4" />
           </Button>
           <div className="text-sm font-mono truncate bg-muted px-3 py-1.5 rounded-md flex-1 min-w-0 max-w-md">
             {config.repo} / {currentPath || "<root>"}
           </div>
-          <Button variant="ghost" size="icon" onClick={() => fetchFiles(currentPath)} disabled={loading} className="flex-shrink-0">
+          <Button variant="ghost" size="icon" onClick={() => fetchFiles(currentPath)} disabled={loading} className="flex-shrink-0" aria-label="Muat ulang file">
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           </Button>
         </div>
@@ -180,7 +184,7 @@ export function Explorer() {
                     <td className="px-6 py-3 text-right">
                       {file.type === "file" && (
                         <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => handleDelete(file)}>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => handleDelete(file)} aria-label={`Hapus ${file.name}`}>
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
