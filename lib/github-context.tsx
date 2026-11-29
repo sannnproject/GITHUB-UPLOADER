@@ -1,5 +1,5 @@
 "use client"
-import React, { createContext, useContext, useState, useEffect } from 'react'
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { get, set } from 'idb-keyval'
 
 export interface GitHubConfig {
@@ -84,66 +84,86 @@ export function GithubProvider({ children }: { children: React.ReactNode }) {
   }
 
   useEffect(() => {
-    if (config.token) {
-      fetch('https://api.github.com/user', {
-        headers: { Authorization: `Bearer ${config.token}` },
-        cache: 'no-store'
-      })
+    if (!config.token) return
+    let cancelled = false
+    fetch('https://api.github.com/user', {
+      headers: { Authorization: `Bearer ${config.token}` },
+      cache: 'no-store'
+    })
       .then(res => res.json())
-      .then(data => setUser(data))
+      .then(data => {
+        if (!cancelled) setUser(data)
+      })
       .catch(console.error)
-    } else {
-      setUser(null)
+    return () => {
+      cancelled = true
     }
   }, [config.token])
 
-  const fetchRepositories = () => {
-    if (config.token && (config.username || user?.login)) {
-      const targetUser = (config.username || user?.login || '').trim()
+  const activeUser = config.token ? user : null
+
+  const fetchRepositories = useCallback(() => {
+    if (config.token && (config.username || activeUser?.login)) {
+      const targetUser = (config.username || activeUser?.login || '').trim()
       if (targetUser) {
         fetch(`https://api.github.com/users/${targetUser}/repos?per_page=100&sort=updated`, {
           headers: { Authorization: `Bearer ${config.token}` },
           cache: 'no-store'
         })
-        .then(res => res.json())
-        .then(data => {
-          if (Array.isArray(data)) setRepositories(data)
-        })
-        .catch(console.error)
+          .then(res => res.json())
+          .then(data => {
+            if (Array.isArray(data)) setRepositories(data)
+          })
+          .catch(console.error)
       }
-    } else {
-      setRepositories([])
     }
-  }
+  }, [config.token, config.username, activeUser?.login])
 
   useEffect(() => {
     fetchRepositories()
-  }, [config.token, config.username, user?.login])
+  }, [fetchRepositories])
 
   useEffect(() => {
-    if (config.token && config.repo) {
-      const owner = (config.username || user?.login || '').trim()
-      const repo = config.repo.trim()
-      if (owner && repo) {
-        fetch(`https://api.github.com/repos/${owner}/${repo}/branches`, {
-          headers: { Authorization: `Bearer ${config.token}` },
-          cache: 'no-store'
-        })
-        .then(res => res.json())
-        .then(data => {
-          if (Array.isArray(data)) setBranches(data.map(b => b.name))
-        })
-        .catch(console.error)
-      }
-    } else {
-      setBranches([])
+    if (!config.token || !config.repo) return
+    const owner = (config.username || activeUser?.login || '').trim()
+    const repo = config.repo.trim()
+    if (!owner || !repo) return
+    let cancelled = false
+    fetch(`https://api.github.com/repos/${owner}/${repo}/branches`, {
+      headers: { Authorization: `Bearer ${config.token}` },
+      cache: 'no-store'
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (!cancelled && Array.isArray(data)) {
+          setBranches(data.map((b: { name: string }) => b.name))
+        }
+      })
+      .catch(console.error)
+    return () => {
+      cancelled = true
     }
-  }, [config.token, config.repo, config.username, user?.login])
+  }, [config.token, config.repo, config.username, activeUser?.login])
 
+  const activeRepositories =
+    config.token && (config.username || activeUser?.login) ? repositories : []
+  const activeBranches = config.token && config.repo ? branches : []
   const isConfigured = Boolean(config.token && config.repo && config.branch)
 
   return (
-    <GithubContext.Provider value={{ config, setConfig, user, repositories, branches, isConfigured, fetchRepositories, uploadHistory, recordUploads }}>
+    <GithubContext.Provider
+      value={{
+        config,
+        setConfig,
+        user: activeUser,
+        repositories: activeRepositories,
+        branches: activeBranches,
+        isConfigured,
+        fetchRepositories,
+        uploadHistory,
+        recordUploads,
+      }}
+    >
       {children}
     </GithubContext.Provider>
   )
