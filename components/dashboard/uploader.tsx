@@ -9,6 +9,12 @@ import { toast } from "sonner"
 import { UploadCloud, FolderUp, FileArchive, X } from "lucide-react"
 import { Progress } from "@/components/ui/progress"
 import JSZip from "jszip"
+import {
+  arrayBufferToBase64,
+  buildTargetPath,
+  detectSingleRootPrefix,
+  isIgnoredZipEntry,
+} from "@/lib/upload-utils"
 
 export function Uploader() {
   const { config, isConfigured, recordUploads } = useGithub()
@@ -39,30 +45,12 @@ export function Uploader() {
       const extractedFiles: File[] = []
       
       const validEntries = Object.entries(contents.files).filter(
-        ([name]) => !name.startsWith('__MACOSX/') && !name.includes('/.DS_Store') && !name.endsWith('.DS_Store')
+        ([name]) => !isIgnoredZipEntry(name)
       );
 
-      let rootFolder = null;
-      let isSingleRoot = true;
-      
-      for (const [filename, entry] of validEntries) {
-        if (entry.dir) continue;
-        const parts = filename.split('/');
-        if (parts.length === 1) {
-           isSingleRoot = false;
-           break;
-        }
-        if (parts.length > 1) {
-           if (rootFolder === null) {
-              rootFolder = parts[0];
-           } else if (rootFolder !== parts[0]) {
-              isSingleRoot = false;
-              break;
-           }
-        }
-      }
-
-      const prefixToRemove = isSingleRoot && rootFolder ? `${rootFolder}/` : "";
+      const prefixToRemove = detectSingleRootPrefix(
+        validEntries.map(([name, entry]) => ({ name, dir: entry.dir }))
+      );
 
       for (const [filename, zipEntry] of validEntries) {
         if (!zipEntry.dir) {
@@ -101,12 +89,10 @@ export function Uploader() {
       const file = queue[i]
       try {
         const content = await file.arrayBuffer()
-        const base64Content = Buffer.from(content).toString("base64")
+        const base64Content = arrayBufferToBase64(content)
         
-        let path = file.webkitRelativePath || file.name
-        if (config.targetFolder) {
-          path = `${config.targetFolder}/${path}`
-        }
+        const relativePath = file.webkitRelativePath || file.name
+        const path = buildTargetPath(relativePath, config.targetFolder)
 
         const owner = config.username.trim()
         const repo = config.repo.trim()
@@ -244,7 +230,7 @@ export function Uploader() {
                     <p className="text-sm font-medium truncate">{file.name}</p>
                     <p className="text-xs text-muted-foreground truncate">{file.webkitRelativePath || "Root"}</p>
                   </div>
-                  <Button variant="ghost" size="icon" onClick={() => removeFile(i)} disabled={isUploading}>
+                  <Button variant="ghost" size="icon" onClick={() => removeFile(i)} disabled={isUploading} aria-label={`Hapus ${file.name} dari antrean`}>
                     <X className="h-4 w-4" />
                   </Button>
                 </div>
